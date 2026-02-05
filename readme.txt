@@ -3,7 +3,7 @@ Contributors: brelandr
 Tags: wedding, rsvp, guests, party, invitation
 Requires at least: 6.0
 Tested up to: 6.9.1
-Stable tag: 7.3
+Stable tag: 7.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ Frontend Form: How the guests see the RSVP form.
 Mobile View: Managing guests on a mobile device.
 
 == Changelog ==
+
+= 7.3.1 =
+
+New: Review request notice after 7 days (Enjoying Wedding Party RSVP?) with Yes / No (Support) / Dismiss. AJAX dismissal, nonce-secured, shown only on plugin admin pages.
 
 = 7.3 =
 
