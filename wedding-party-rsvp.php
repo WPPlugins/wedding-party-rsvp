@@ -2,12 +2,12 @@
 /*
 Plugin Name: Wedding Party RSVP
 Description: Simple and secure RSVP system. Manage guest lists and adult menu choices.
-Version: 7.3.1
+Version: 7.3.2
 Author: Land Tech Web Designs, Corp
 Author URI: https://landtechwebdesigns.com
 Plugin URI: https://landtechwebdesigns.com/wedding-party-rsvp-wordpress-plugin/
 Requires at least: 6.0
-Tested up to: 6.9.1
+Tested up to: 6.9.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */

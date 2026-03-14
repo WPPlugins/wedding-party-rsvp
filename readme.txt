@@ -2,8 +2,8 @@
 Contributors: brelandr
 Tags: wedding, rsvp, guests, party, invitation
 Requires at least: 6.0
-Tested up to: 6.9.1
-Stable tag: 7.3.1
+Tested up to: 6.9.4
+Stable tag: 7.3.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ Frontend Form: How the guests see the RSVP form.
 Mobile View: Managing guests on a mobile device.
 
 == Changelog ==
+
+= 7.3.2 =
+
+Compatibility: Tested up to WordPress 6.9.4.
 
 = 7.3.1 =
 
