@@ -3,7 +3,7 @@ Contributors: brelandr
 Tags: wedding, rsvp, guests, party, invitation
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 7.3.4
+Stable tag: 7.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ Frontend Form: How the guests see the RSVP form.
 Mobile View: Managing guests on a mobile device.
 
 == Changelog ==
+
+= 7.3.5 =
+
+Maintenance: Release version bump for coordinated directory update (aligns with Pro licensing documentation release).
 
 = 7.3.4 =
 
