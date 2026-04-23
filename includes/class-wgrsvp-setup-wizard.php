@@ -17,7 +17,7 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 	class WGRSVP_Setup_Wizard {
 
 		const OPTION_DONE        = 'wgrsvp_setup_wizard_done';
-		const TRANSIENT_REDIRECT = 'wgrsvp_activation_redirect_wizard';
+		const TRANSIENT_REDIRECT = 'wedding-party-rsvp_activation_redirect_wizard';
 		const OPTION_WIZARD_PAGE = 'wgrsvp_setup_wizard_rsvp_page_id';
 		const PAGE_SLUG          = 'wgrsvp-setup-wizard';
 
@@ -261,12 +261,9 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 				if ( ! is_array( $prev ) ) {
 					$prev = array();
 				}
-				/**
-				 * MANUAL REVIEW REQUIRED — Keep consistent with General Settings `welcome_title` handling
-				 * (see docblock on that option in `wedding-party-rsvp.php`).
-				 */
-				$welcome = isset( $_POST['welcome_title'] ) ? sanitize_text_field( wp_unslash( $_POST['welcome_title'] ) ) : '';
-				$rsvpurl = isset( $_POST['rsvp_page_url'] ) ? esc_url_raw( wp_unslash( $_POST['rsvp_page_url'] ) ) : '';
+				// Plain text welcome line — same sanitization as Wedding RSVP → Settings (`sanitize_text_field`).
+				$welcome = isset( $_POST['welcome_title'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['welcome_title'] ) ) : '';
+				$rsvpurl = isset( $_POST['rsvp_page_url'] ) ? esc_url_raw( wp_unslash( (string) $_POST['rsvp_page_url'] ) ) : '';
 				$merged  = array_merge(
 					$prev,
 					array(
@@ -387,14 +384,26 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 				return;
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-			$wpdb->insert(
-				$table,
-				array(
-					'party_id'   => $pid,
-					'guest_name' => __( 'Sample guest (wizard)', 'wedding-party-rsvp' ),
-				)
+			$wiz_ins = array(
+				'party_id'   => $pid,
+				'guest_name' => __( 'Sample guest (wizard)', 'wedding-party-rsvp' ),
 			);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$wpdb->insert( $table, $wiz_ins );
+			$wiz_id = (int) $wpdb->insert_id;
+			if ( $wiz_id > 0 && class_exists( 'WGRSVP_Audit_Trail', false ) ) {
+				WGRSVP_Audit_Trail::log(
+					array(
+						'guest_id'      => $wiz_id,
+						'party_id'      => (string) $pid,
+						'action'        => 'insert',
+						'actor_type'    => 'user',
+						'actor_user_id' => get_current_user_id(),
+						'source'        => 'setup_wizard',
+						'changes'       => WGRSVP_Audit_Trail::diff_for_insert( $wiz_ins ),
+					)
+				);
+			}
 			wp_cache_set( $cache_key, 1, $cache_group, 12 * HOUR_IN_SECONDS );
 			wp_cache_delete( 'wgrsvp_wizard_guest_count', $cache_group );
 			$this->plugin->clear_dashboard_stats_cache();
