@@ -2,7 +2,7 @@
 /*
 Plugin Name: Wedding Party RSVP – Guest List, Invitation & Event Manager
 Description: Simple and secure RSVP system. Manage guest lists and adult meal choices.
-Version: 8.0.0
+Version: 8.0.1
 Author: Land Tech Web Designs, Corp
 Author URI: https://landtechwebdesigns.com
 Plugin URI: https://landtechwebdesigns.com/wedding-party-rsvp-wordpress-plugin/
@@ -246,9 +246,6 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			register_deactivation_hook( __FILE__, array( 'WGRSVP_Coordinator_Role', 'remove_on_deactivation' ) );
 			register_deactivation_hook( __FILE__, array( $this, 'deactivate_deadline_nudges_cron' ) );
 
-			// Translations (Handbook: load on init; priority 0 so early hooks and strings resolve consistently).
-			add_action( 'init', array( $this, 'load_textdomain' ), 0 );
-
 			// Init hook for form processing (redirects).
 			add_action( 'init', array( $this, 'process_frontend_submissions' ) );
 
@@ -308,19 +305,6 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 		}
 
 		/**
-		 * Load plugin text domain (translate.wordpress.org / custom language packs in `languages/`).
-		 *
-		 * @return void
-		 */
-		public function load_textdomain() {
-			load_plugin_textdomain(
-				'wedding-party-rsvp',
-				false,
-				dirname( plugin_basename( __FILE__ ) ) . '/languages'
-			);
-		}
-
-		/**
 		 * Option name for general RSVP settings (Welcome title, RSVP page URL, etc.).
 		 *
 		 * @return string
@@ -362,7 +346,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 				'wgrsvp-rsvp-interactivity',
 				plugins_url( 'assets/js/rsvp-interactivity.js', __FILE__ ),
 				array( '@wordpress/interactivity' ),
-				'8.0.0'
+				'8.0.1'
 			);
 			wgrsvp_set_script_translations( 'wgrsvp-rsvp-interactivity' );
 
@@ -383,7 +367,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 				'wgrsvp-party-lookup-interactivity',
 				plugins_url( 'assets/js/party-lookup-interactivity.js', __FILE__ ),
 				array( '@wordpress/interactivity' ),
-				'8.0.0'
+				'8.0.1'
 			);
 			wgrsvp_set_script_translations( 'wgrsvp-party-lookup-interactivity' );
 
@@ -1301,7 +1285,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			}
 
 			$path = plugin_dir_path( __FILE__ ) . 'assets/js/wgrsvp-admin-ai-wording.js';
-			$ver  = is_readable( $path ) ? (string) filemtime( $path ) : '8.0.0';
+			$ver  = is_readable( $path ) ? (string) filemtime( $path ) : '8.0.1';
 
 			wp_enqueue_script(
 				'wgrsvp-admin-ai-wording',
@@ -1901,11 +1885,25 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		}
 
+		/**
+		 * When Pro is active with the merged admin hub, Pro registers `wedding-rsvp-settings` (tabbed Settings & Licensing).
+		 * Avoid a duplicate submenu that makes WordPress load this plugin's long free settings screen instead.
+		 *
+		 * @return bool
+		 */
+		private function wgrsvp_pro_owns_merged_settings_screen() {
+			return class_exists( 'WPR_Pro_Admin', false )
+				&& function_exists( 'wpr_pro_should_merge_with_free_admin_menu' )
+				&& wpr_pro_should_merge_with_free_admin_menu();
+		}
+
 		public function create_admin_menu() {
 			add_menu_page( 'Wedding RSVP', 'Wedding RSVP', WGRSVP_Coordinator_Role::CAP_VIEW_GUEST_DASHBOARD, 'wedding-rsvp-main', array( $this, 'admin_page_guests' ), 'dashicons-groups', 6 );
 			add_submenu_page( 'wedding-rsvp-main', 'Menu Options', 'Menu Options', 'manage_options', 'wedding-rsvp-menu', array( $this, 'admin_page_menu' ) );
 			add_submenu_page( 'wedding-rsvp-main', __( 'Paste Guest List', 'wedding-party-rsvp' ), __( 'Paste Guest List', 'wedding-party-rsvp' ), 'manage_options', 'wedding-rsvp-paste-guests', array( $this, 'admin_page_paste_guest_list' ) );
-			add_submenu_page( 'wedding-rsvp-main', 'Settings', 'Settings', 'manage_options', 'wedding-rsvp-settings', array( $this, 'admin_page_settings' ) );
+			if ( ! $this->wgrsvp_pro_owns_merged_settings_screen() ) {
+				add_submenu_page( 'wedding-rsvp-main', 'Settings', 'Settings', 'manage_options', 'wedding-rsvp-settings', array( $this, 'admin_page_settings' ) );
+			}
 			add_submenu_page( 'wedding-rsvp-main', 'Email Invites', 'Email Invites', 'manage_options', 'wedding-rsvp-email', array( $this, 'admin_page_email' ) );
 			add_submenu_page( 'wedding-rsvp-main', 'SMS Invites', 'SMS Invites', 'manage_options', 'wedding-rsvp-sms', array( $this, 'admin_page_sms' ) );
 		}
@@ -2013,7 +2011,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			';
 
 			if ( wgrsvp_is_pro_plugin_active() ) {
-				wp_register_style( 'wgrsvp-settings-layout-base', false, array(), '8.0.0' );
+				wp_register_style( 'wgrsvp-settings-layout-base', false, array(), '8.0.1' );
 				wp_enqueue_style( 'wgrsvp-settings-layout-base' );
 				wp_add_inline_style( 'wgrsvp-settings-layout-base', wp_strip_all_tags( $layout_css ) );
 
@@ -2784,7 +2782,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 
 		// --- CSS HANDLERS ---
 		public function enqueue_admin_styles() {
-			wp_register_style( 'wgrsvp-admin-style', false, array(), '8.0.0' );
+			wp_register_style( 'wgrsvp-admin-style', false, array(), '8.0.1' );
 			wp_enqueue_style( 'wgrsvp-admin-style' );
 			$css = $this->get_custom_css();
 			wp_add_inline_style( 'wgrsvp-admin-style', wp_strip_all_tags( $css ) );
@@ -2793,7 +2791,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 					'wgrsvp-admin-rtl',
 					plugins_url( 'assets/css/admin-rtl.css', __FILE__ ),
 					array( 'wgrsvp-admin-style' ),
-					'8.0.0'
+					'8.0.1'
 				);
 			}
 		}
@@ -2815,7 +2813,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 				'wgrsvp-paste-import',
 				plugins_url( 'assets/js/wgrsvp-paste-import.js', __FILE__ ),
 				array(),
-				'8.0.0',
+				'8.0.1',
 				true
 			);
 			wgrsvp_set_script_translations( 'wgrsvp-paste-import' );
@@ -2836,7 +2834,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 		}
 
 		public function enqueue_frontend_styles() {
-			wp_register_style( 'wgrsvp-front-style', false, array(), '8.0.0' );
+			wp_register_style( 'wgrsvp-front-style', false, array(), '8.0.1' );
 			wp_enqueue_style( 'wgrsvp-front-style' );
 			$css = $this->get_custom_css();
 			// Late hardening: inline style must not contain tags; values inside get_custom_css() are sanitized scalars only.
@@ -2846,7 +2844,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 					'wgrsvp-front-rtl',
 					plugins_url( 'assets/css/frontend-rtl.css', __FILE__ ),
 					array( 'wgrsvp-front-style' ),
-					'8.0.0'
+					'8.0.1'
 				);
 			}
 		}
@@ -3378,7 +3376,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			}
 
 			$dash_js = plugins_url( 'assets/js/wgrsvp-admin-dashboard.js', __FILE__ );
-			wp_register_script( 'wgrsvp-admin-dashboard', $dash_js, array(), '8.0.0', true );
+			wp_register_script( 'wgrsvp-admin-dashboard', $dash_js, array(), '8.0.1', true );
 			wp_enqueue_script( 'wgrsvp-admin-dashboard' );
 			wgrsvp_set_script_translations( 'wgrsvp-admin-dashboard' );
 
@@ -3391,14 +3389,14 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 					if ( ! is_array( $asset ) ) {
 						$asset = array(
 							'dependencies' => array(),
-							'version'      => '8.0.0',
+							'version'      => '8.0.1',
 						);
 					}
 					wp_enqueue_script(
 						'wgrsvp-guest-dataviews',
 						plugins_url( 'build/index.js', __FILE__ ),
 						isset( $asset['dependencies'] ) && is_array( $asset['dependencies'] ) ? $asset['dependencies'] : array(),
-						isset( $asset['version'] ) ? $asset['version'] : '8.0.0',
+						isset( $asset['version'] ) ? $asset['version'] : '8.0.1',
 						true
 					);
 					wgrsvp_set_script_translations( 'wgrsvp-guest-dataviews' );
@@ -3407,7 +3405,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 							'wgrsvp-guest-dataviews',
 							plugins_url( 'build/style-index.css', __FILE__ ),
 							array(),
-							isset( $asset['version'] ) ? $asset['version'] : '8.0.0'
+							isset( $asset['version'] ) ? $asset['version'] : '8.0.1'
 						);
 					}
 					$meal_elements = array();
@@ -3451,7 +3449,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 						'wgrsvp-dataviews-spike',
 						$spike_js,
 						array( 'wp-api-fetch' ),
-						'8.0.0',
+						'8.0.1',
 						true
 					);
 					wgrsvp_set_script_translations( 'wgrsvp-dataviews-spike' );
@@ -4047,6 +4045,12 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 			// Security: Check user capabilities
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'wedding-party-rsvp' ) );
+			}
+
+			// Pro merged hub: this screen is registered by Wedding Party RSVP Pro only.
+			if ( $this->wgrsvp_pro_owns_merged_settings_screen() ) {
+				wp_safe_redirect( admin_url( 'admin.php?page=wedding-rsvp-settings' ) );
+				exit;
 			}
 
 			if ( isset( $_POST['wgrsvp_factory_reset_plugin_nonce'] ) ) {

@@ -51,7 +51,7 @@ if ( ! class_exists( 'WGRSVP_Gifts_Report' ) ) {
 				'wgrsvp-gifts-report-admin',
 				$src,
 				array(),
-				'8.0.0',
+				'8.0.1',
 				true
 			);
 			if ( function_exists( 'wgrsvp_set_script_translations' ) ) {

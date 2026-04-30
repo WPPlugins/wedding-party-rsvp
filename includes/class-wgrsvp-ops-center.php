@@ -81,7 +81,7 @@ if ( ! class_exists( 'WGRSVP_Ops_Center' ) ) {
 					.wgrsvp-ops-dayof-search input[type="search"] { width: 100%; min-width: 0; }
 				}
 			';
-			wp_register_style( 'wgrsvp-ops-center', false, array(), '8.0.0' );
+			wp_register_style( 'wgrsvp-ops-center', false, array(), '8.0.1' );
 			wp_enqueue_style( 'wgrsvp-ops-center' );
 			wp_add_inline_style( 'wgrsvp-ops-center', $css );
 		}

@@ -3,7 +3,7 @@ Contributors: brelandr
 Tags: wedding, rsvp, guest list, invitation, event management
 Requires at least: 6.2
 Tested up to: 7.0
-Stable tag: 8.0.0
+Stable tag: 8.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,11 @@ This plugin does not call third-party APIs for core RSVP storage. Optional behav
 This plugin bundles **FPDF** (version 1.86, © Olivier Plathey) under `includes/lib/fpdf/` for optional **Export check-in PDF** in the guest list. FPDF is free software; see the header comment in `fpdf.php` for license terms.
 
 == Changelog ==
+
+= 8.0.1 =
+
+* **Pro co-install** — When **Wedding Party RSVP Pro** is active with the merged admin hub, the free plugin no longer registers a duplicate **Settings** submenu, so **Wedding RSVP → Settings** consistently opens Pro’s **Settings & Licensing** screen (tabbed UI). If an older request hits the free settings callback, it redirects to the shared settings URL.
+* **i18n / Plugin Check** — Rely on WordPress automatic translation loading for plugins hosted on WordPress.org (removed manual `load_plugin_textdomain` on `init`); `Text Domain` and `Domain Path` in the plugin header unchanged.
 
 = 8.0.0 =
 
