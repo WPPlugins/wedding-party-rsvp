@@ -190,6 +190,9 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 		 * @return void
 		 */
 		public static function register_admin_menu() {
+			if ( ! wgrsvp_admin_module_enabled( 'thankyou_tracker' ) ) {
+				return;
+			}
 			add_submenu_page(
 				'wedding-rsvp-main',
 				__( 'Thank-you checklist', 'wedding-party-rsvp' ),
@@ -210,6 +213,8 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 				wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ) );
 			}
 
+			wgrsvp_require_admin_module_or_die( 'thankyou_tracker' );
+
 			global $wpdb;
 
 			$table = self::table_name();
@@ -224,6 +229,9 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 				if ( $rid < 1 || ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_GET['_wpnonce'] ) ), 'wgrsvp_thankyou_remove_' . (string) $rid ) ) {
 					wp_die( esc_html__( 'Security check failed.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), 403 );
 				}
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), 403 );
+				}
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 				$wpdb->delete( $table, array( 'id' => $rid ), array( '%d' ) );
 				wp_safe_redirect( admin_url( 'admin.php?page=wedding-rsvp-thankyou-tracker' ) );
@@ -234,6 +242,9 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 			if ( isset( $_POST['wgrsvp_save_thankyou_checklist_nonce'] ) && isset( $_POST['wgrsvp_thankyou_action'] ) ) {
 				if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['wgrsvp_save_thankyou_checklist_nonce'] ) ), 'wgrsvp_save_thankyou_checklist' ) ) {
 					wp_die( esc_html__( 'Security check failed.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), 403 );
+				}
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), 403 );
 				}
 				$action = sanitize_key( wp_unslash( (string) $_POST['wgrsvp_thankyou_action'] ) );
 
@@ -266,9 +277,8 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 						$msg = sprintf( __( 'Added: %s', 'wedding-party-rsvp' ), $new_title );
 					}
 				} elseif ( 'save' === $action && isset( $_POST['task'] ) && is_array( $_POST['task'] ) ) {
-					// Nonce verified above; fields match form: title (text), sort_order (number), is_done (checkbox).
-					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nested keys sanitized per field in the loop (title, sort_order, is_done).
-					$raw_tasks = wp_unslash( $_POST['task'] );
+					// Nonce verified above; nested task fields normalized with map_deep; loop applies absint and boolean for DB.
+					$raw_tasks = map_deep( wp_unslash( $_POST['task'] ), 'sanitize_text_field' );
 					if ( ! is_array( $raw_tasks ) ) {
 						$raw_tasks = array();
 					}
@@ -347,7 +357,7 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 					),
 					'wgrsvp_thankyou_remove_' . (string) $rid
 				);
-				echo '<td><a href="' . esc_url( $del_url ) . '" class="button-link" onclick="return confirm(\'' . esc_js( __( 'Remove this task?', 'wedding-party-rsvp' ) ) . '\');">' . esc_html__( 'Remove', 'wedding-party-rsvp' ) . '</a></td>';
+				echo '<td><a href="' . esc_url( $del_url ) . '" class="button-link wgrsvp-admin-confirm" data-wgrsvp-confirm="confirmRemoveThankyouTask">' . esc_html__( 'Remove', 'wedding-party-rsvp' ) . '</a></td>';
 				echo '</tr>';
 			}
 
@@ -387,6 +397,10 @@ if ( ! class_exists( 'WGRSVP_ThankYou_Tracker' ) ) {
 			 * @param bool   $public Shortcode public attribute.
 			 */
 			$can = (bool) apply_filters( 'wgrsvp_thankyou_tracker_can_view_frontend', $can, $public );
+
+			if ( ! wgrsvp_admin_module_enabled( 'thankyou_tracker' ) ) {
+				return '';
+			}
 
 			if ( ! $can ) {
 				return '';

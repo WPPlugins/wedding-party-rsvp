@@ -136,6 +136,9 @@ if ( ! class_exists( 'WGRSVP_Audit_Trail' ) ) {
 		 * @return void
 		 */
 		public static function register_admin_menu() {
+			if ( ! wgrsvp_admin_module_enabled( 'audit_log' ) ) {
+				return;
+			}
 			add_submenu_page(
 				'wedding-rsvp-main',
 				__( 'Audit log', 'wedding-party-rsvp' ),
@@ -458,6 +461,8 @@ if ( ! class_exists( 'WGRSVP_Audit_Trail' ) ) {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ) );
 			}
+
+			wgrsvp_require_admin_module_or_die( 'audit_log' );
 
 			global $wpdb;
 

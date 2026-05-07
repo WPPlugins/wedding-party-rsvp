@@ -19,6 +19,57 @@ if ( ! class_exists( 'WGRSVP_Vendor_Packet' ) ) {
 		public const PAGE_SLUG = 'wedding-rsvp-vendor-packet';
 
 		/**
+		 * Cached schema + seated count for packet headcounts (busted when guest data changes).
+		 */
+		private const TRANSIENT_SEATING_SNAPSHOT = 'wgrsvp_vendor_packet_seating_snapshot';
+
+		/**
+		 * Clear cached vendor-packet DB snapshots after guest list changes.
+		 *
+		 * @return void
+		 */
+		public static function bust_vendor_packet_transients() {
+			delete_transient( self::TRANSIENT_SEATING_SNAPSHOT );
+		}
+
+		/**
+		 * Run SHOW COLUMNS + seated COUNT at most once per day unless cache is busted.
+		 *
+		 * @param wpdb   $wpdb  WordPress DB object.
+		 * @param string $table RSVP table name (prefixed).
+		 * @return array{has_table_id:bool,seated:int}
+		 */
+		private static function get_seating_snapshot( $wpdb, $table ) {
+			$cached = get_transient( self::TRANSIENT_SEATING_SNAPSHOT );
+			if ( is_array( $cached ) && isset( $cached['has_table_id'], $cached['seated'] ) ) {
+				return array(
+					'has_table_id' => (bool) $cached['has_table_id'],
+					'seated'       => (int) $cached['seated'],
+				);
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema probe; transient cached; table via %i.
+			$col_field        = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, 'table_id' ) );
+			$has_table_id_col = '' !== (string) $col_field;
+
+			$seated = 0;
+			if ( $has_table_id_col ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Count cached via transient.
+				$seated = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE rsvp_status = %s AND table_id IS NOT NULL', $table, 'Accepted' ) );
+			}
+
+			$snapshot = array(
+				'has_table_id' => $has_table_id_col,
+				'seated'       => $seated,
+			);
+			set_transient( self::TRANSIENT_SEATING_SNAPSHOT, $snapshot, DAY_IN_SECONDS );
+
+			return $snapshot;
+		}
+
+		/**
+		 * Register admin menu hooks.
+		 *
 		 * @return void
 		 */
 		public static function register_hooks() {
@@ -39,9 +90,14 @@ if ( ! class_exists( 'WGRSVP_Vendor_Packet' ) ) {
 		}
 
 		/**
+		 * Add the Vendor & venue packet submenu when the module is enabled.
+		 *
 		 * @return void
 		 */
 		public static function register_menu() {
+			if ( ! wgrsvp_admin_module_enabled( 'vendor_packet' ) ) {
+				return;
+			}
 			add_submenu_page(
 				self::parent_slug(),
 				__( 'Vendor & venue packet', 'wedding-party-rsvp' ),
@@ -53,12 +109,16 @@ if ( ! class_exists( 'WGRSVP_Vendor_Packet' ) ) {
 		}
 
 		/**
+		 * Render the printable admin page.
+		 *
 		 * @return void
 		 */
 		public static function render_page() {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'wedding-party-rsvp' ) );
 			}
+
+			wgrsvp_require_admin_module_or_die( 'vendor_packet' );
 
 			global $wpdb, $wgrsvp_wedding_rsvp_instance;
 			$table = $wpdb->prefix . 'wedding_rsvps';
@@ -104,16 +164,14 @@ if ( ! class_exists( 'WGRSVP_Vendor_Packet' ) ) {
 				}
 			}
 
-			$seated_note = '';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema probe; table via %i.
-			$has_table_id_col = (string) $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, 'table_id' ) ) !== '';
+			$seating          = self::get_seating_snapshot( $wpdb, $table );
+			$seated_note      = '';
+			$has_table_id_col = $seating['has_table_id'];
 			if ( $has_table_id_col ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-				$seated      = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE rsvp_status = %s AND table_id IS NOT NULL', $table, 'Accepted' ) );
 				$seated_note = sprintf(
 					/* translators: %d: guests assigned to a seating table ID */
 					__( 'Accepted guests with seating-chart table assignment: %d', 'wedding-party-rsvp' ),
-					$seated
+					$seating['seated']
 				);
 			}
 
@@ -126,7 +184,7 @@ if ( ! class_exists( 'WGRSVP_Vendor_Packet' ) ) {
 				<div class="wgrsvp-vendor-packet-actions no-print">
 					<h1><?php esc_html_e( 'Vendor & venue packet', 'wedding-party-rsvp' ); ?></h1>
 					<p>
-						<button type="button" class="button button-primary" onclick="window.print();"><?php esc_html_e( 'Print or save as PDF', 'wedding-party-rsvp' ); ?></button>
+						<button type="button" class="button button-primary wgrsvp-trigger-print"><?php esc_html_e( 'Print or save as PDF', 'wedding-party-rsvp' ); ?></button>
 						<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Back to guest list', 'wedding-party-rsvp' ); ?></a>
 					</p>
 					<p class="description"><?php esc_html_e( 'Use this page as a single handoff for catering and the venue. For spreadsheet exports, use Export CSV and caterer summary from the guest list.', 'wedding-party-rsvp' ); ?></p>

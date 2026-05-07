@@ -197,7 +197,7 @@ if ( ! class_exists( 'WGRSVP_Guest_Health' ) ) {
 				),
 				admin_url( 'admin.php' )
 			);
-			$url_meal_gap         = add_query_arg(
+			$url_meal_gap        = add_query_arg(
 				array(
 					'page'          => 'wedding-rsvp-main',
 					'filter_status' => 'Accepted',
@@ -205,8 +205,8 @@ if ( ! class_exists( 'WGRSVP_Guest_Health' ) ) {
 				),
 				admin_url( 'admin.php' )
 			);
-			$url_pending_contact  = admin_url( 'admin.php?page=wedding-rsvp-main&wgrsvp_gap=pending_no_contact' );
-			$url_allergies        = add_query_arg(
+			$url_pending_contact = admin_url( 'admin.php?page=wedding-rsvp-main&wgrsvp_gap=pending_no_contact' );
+			$url_allergies       = add_query_arg(
 				array(
 					'page'          => 'wedding-rsvp-main',
 					'filter_status' => 'Accepted',

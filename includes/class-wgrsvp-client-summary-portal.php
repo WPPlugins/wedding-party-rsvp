@@ -40,6 +40,9 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 		 * @return void
 		 */
 		public static function register_admin_menu() {
+			if ( ! wgrsvp_admin_module_enabled( 'client_summary' ) ) {
+				return;
+			}
 			add_submenu_page(
 				'wedding-rsvp-main',
 				__( 'Client summary link', 'wedding-party-rsvp' ),
@@ -90,7 +93,7 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 		}
 
 		/**
-		 * When the settings form is posted, verify the nonce then persist portal options.
+		 * When the settings form is posted, verify the nonce and capability, then persist portal options.
 		 *
 		 * @param array<string,mixed> $state Merged option state before save.
 		 * @return array{0: array<string,mixed>, 1: bool} New state and whether a save ran.
@@ -102,6 +105,14 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 
 			if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wgrsvp_client_summary_nonce'] ) ), 'wgrsvp_client_summary_save' ) ) {
 				wp_die( esc_html__( 'Security check failed.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), 403 );
+			}
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ), esc_html__( 'Error', 'wedding-party-rsvp' ), array( 'response' => 403 ) );
+			}
+
+			if ( ! wgrsvp_admin_module_enabled( 'client_summary' ) ) {
+				wp_die( esc_html__( 'This feature is disabled.', 'wedding-party-rsvp' ), '', array( 'response' => 403 ) );
 			}
 
 			$regen = isset( $_POST['wgrsvp_client_summary_regenerate'] ) && '1' === sanitize_text_field( wp_unslash( (string) $_POST['wgrsvp_client_summary_regenerate'] ) );
@@ -147,6 +158,8 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 				wp_die( esc_html__( 'You do not have permission to access this page.', 'wedding-party-rsvp' ) );
 			}
 
+			wgrsvp_require_admin_module_or_die( 'client_summary' );
+
 			$state = get_option( self::OPTION_STATE, array() );
 			if ( ! is_array( $state ) ) {
 				$state = array();
@@ -162,7 +175,7 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 			if ( is_array( $new_tok ) && isset( $new_tok['token'] ) && is_string( $new_tok['token'] ) && strlen( $new_tok['token'] ) > 20 ) {
 				$url = add_query_arg( 'wgrsvp_client_summary_token', rawurlencode( $new_tok['token'] ), home_url( '/' ) );
 				echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Copy this link now — it will not be shown again:', 'wedding-party-rsvp' ) . '</strong></p>';
-				echo '<p><input type="text" readonly class="large-text code" value="' . esc_attr( $url ) . '" onclick="this.select();" /></p></div>';
+				echo '<p><input type="text" readonly class="large-text code wgrsvp-select-on-click" value="' . esc_attr( $url ) . '" /></p></div>';
 			}
 
 			$exp_display = '';
@@ -216,6 +229,11 @@ if ( ! class_exists( 'WGRSVP_Client_Summary_Portal' ) ) {
 			if ( ! isset( $_GET['wgrsvp_client_summary_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public share link uses secret token, not a WP nonce.
 				return;
 			}
+
+			if ( ! wgrsvp_admin_module_enabled( 'client_summary' ) ) {
+				wp_die( esc_html__( 'This feature is disabled.', 'wedding-party-rsvp' ), '', array( 'response' => 403 ) );
+			}
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public share link uses secret token + HMAC.
 			$token = isset( $_GET['wgrsvp_client_summary_token'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['wgrsvp_client_summary_token'] ) ) : '';
 			if ( strlen( $token ) < 20 ) {

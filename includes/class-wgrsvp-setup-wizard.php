@@ -228,14 +228,11 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 		}
 
 		/**
-		 * Handles wizard POST steps and GET skip: nonce is verified first in each branch.
+		 * Handles wizard POST steps and GET skip: each branch verifies a nonce first, then `manage_options`, before mutating data.
 		 *
 		 * @return void
 		 */
 		public function handle_wizard_requests() {
-			if ( ! current_user_can( 'manage_options' ) ) {
-				return;
-			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Nonces are verified in each mutating branch below; this is a read-only `page` gate.
 			if ( ! isset( $_GET['page'] ) || self::PAGE_SLUG !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
 				return;
@@ -246,6 +243,9 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 				if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'wgrsvp_skip_setup_wizard' ) ) {
 					return;
 				}
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
 				update_option( self::OPTION_DONE, '1', false );
 				delete_transient( self::TRANSIENT_REDIRECT );
 				wp_safe_redirect( admin_url( 'admin.php?page=wedding-rsvp-main' ) );
@@ -254,6 +254,9 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 
 			if ( isset( $_POST['wgrsvp_wizard_step1_nonce'] ) ) {
 				check_admin_referer( 'wgrsvp_wizard_step1', 'wgrsvp_wizard_step1_nonce' );
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
 				if ( ! isset( $_POST['wgrsvp_wizard_step1'] ) ) {
 					return;
 				}
@@ -281,6 +284,9 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 
 			if ( isset( $_POST['wgrsvp_wizard_step2_nonce'] ) ) {
 				check_admin_referer( 'wgrsvp_wizard_step2', 'wgrsvp_wizard_step2_nonce' );
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
 				if ( ! isset( $_POST['wgrsvp_wizard_create_page'] ) ) {
 					return;
 				}
@@ -306,6 +312,9 @@ if ( ! class_exists( 'WGRSVP_Setup_Wizard' ) ) {
 
 			if ( isset( $_POST['wgrsvp_wizard_finish_nonce'] ) ) {
 				check_admin_referer( 'wgrsvp_wizard_finish', 'wgrsvp_wizard_finish_nonce' );
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
 				if ( ! isset( $_POST['wgrsvp_wizard_finish'] ) ) {
 					return;
 				}

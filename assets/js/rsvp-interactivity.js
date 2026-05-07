@@ -143,7 +143,7 @@ function mountGuestHubFromPayload( root, hub, i18n ) {
 	mount.appendChild( card );
 }
 
-const storeResult = wpInteractivity.store( STORE_NS, {
+const { state } = wpInteractivity.store( STORE_NS, {
 	state: {
 		status: 'idle',
 		isSubmitting: false,
@@ -210,10 +210,10 @@ const storeResult = wpInteractivity.store( STORE_NS, {
 			}
 			const ctx = wpInteractivity.getContext();
 
-			this.state.status = 'submitting';
-			this.state.isSubmitting = true;
-			this.state.feedbackVariant = 'info';
-			this.state.feedback =
+			state.status = 'submitting';
+			state.isSubmitting = true;
+			state.feedbackVariant = 'info';
+			state.feedback =
 				ctx.i18n?.submitting || '';
 
 			const body = new FormData( form );
@@ -229,20 +229,20 @@ const storeResult = wpInteractivity.store( STORE_NS, {
 				const json = await res.json();
 
 				if ( json.success ) {
-					this.state.feedbackVariant = 'success';
-					this.state.feedback =
+					state.feedbackVariant = 'success';
+					state.feedback =
 						json.data?.message || ctx.i18n?.success || '';
-					this.state.status = 'success';
+					state.status = 'success';
 
 					if (
 						json.data?.show_calendar &&
 						json.data?.ics_url &&
 						typeof json.data.ics_url === 'string'
 					) {
-						this.state.showCalendar = true;
-						this.state.calendarUrl = json.data.ics_url;
+						state.showCalendar = true;
+						state.calendarUrl = json.data.ics_url;
 					} else {
-						this.state.showCalendar = false;
+						state.showCalendar = false;
 					}
 
 					if (
@@ -344,20 +344,20 @@ const storeResult = wpInteractivity.store( STORE_NS, {
 					form.setAttribute( 'hidden', 'hidden' );
 					form.setAttribute( 'aria-hidden', 'true' );
 				} else {
-					this.state.feedbackVariant = 'error';
-					this.state.feedback =
+					state.feedbackVariant = 'error';
+					state.feedback =
 						json.data?.message ||
 						ctx.i18n?.error ||
 						'Something went wrong.';
-					this.state.status = 'error';
+					state.status = 'error';
 				}
 			} catch ( e ) {
-				this.state.feedbackVariant = 'error';
-				this.state.feedback =
+				state.feedbackVariant = 'error';
+				state.feedback =
 					ctx.i18n?.networkError || 'Network error.';
-				this.state.status = 'error';
+				state.status = 'error';
 			} finally {
-				this.state.isSubmitting = false;
+				state.isSubmitting = false;
 			}
 		},
 	},
@@ -365,13 +365,12 @@ const storeResult = wpInteractivity.store( STORE_NS, {
 
 if (
 	typeof wpInteractivity.watch === 'function' &&
-	storeResult &&
-	storeResult.state &&
-	typeof storeResult.state === 'object'
+	state &&
+	typeof state === 'object'
 ) {
 	wpInteractivity.watch( () => {
-		const busy = !! storeResult.state.isSubmitting;
-		const st   = storeResult.state.status || '';
+		const busy = !! state.isSubmitting;
+		const st   = state.status || '';
 		document.querySelectorAll( '.wgrsvp-rsvp-interactive' ).forEach( ( root ) => {
 			root.classList.toggle( 'wgrsvp-rsvp-is-busy', busy );
 			if ( st ) {
