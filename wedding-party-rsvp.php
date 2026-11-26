@@ -6,13 +6,12 @@
  *
  * Plugin Name: Wedding RSVP – Wedding Guest List, Meal Choices & RSVP Tracker
  * Description: Simple and secure RSVP system. Manage guest lists and adult meal choices.
- * Version: 8.5.6
+ * Version: 8.5.7
  * Author: Land Tech Web Designs, Corp
  * Author URI: https://landtechwebdesigns.com
  * Plugin URI: https://landtechwebdesigns.com/wedding-party-rsvp-wordpress-plugin/
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * Tested up to: 7.1
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wedding-party-rsvp
@@ -24,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'WGRSVP_VERSION' ) ) {
-	define( 'WGRSVP_VERSION', '8.5.6' );
+	define( 'WGRSVP_VERSION', '8.5.7' );
 }
 if ( ! defined( 'WGRSVP_PLUGIN_FILE' ) ) {
 	define( 'WGRSVP_PLUGIN_FILE', __FILE__ );
@@ -5440,7 +5439,7 @@ if ( ! class_exists( 'WGRSVP_Wedding_RSVP' ) ) :
 						<p class="description"><?php esc_html_e( 'Generate draft text with the WordPress AI Client (7.0+). Nothing is saved until you copy it into a block or template and save settings elsewhere.', 'wedding-party-rsvp' ); ?></p>
 						<p>
 							<label for="wgrsvp_ai_model_preference"><strong><?php esc_html_e( 'AI model preference (optional)', 'wedding-party-rsvp' ); ?></strong></label><br>
-							<input type="text" name="wgrsvp_ai_model_preference" id="wgrsvp_ai_model_preference" value="<?php echo esc_attr( function_exists( 'wgrsvp_wp70_get_ai_model_preference' ) ? wgrsvp_wp70_get_ai_model_preference() : '' ); ?>" class="regular-text code" placeholder="<?php esc_attr_e( 'e.g. openai/gpt-4o', 'wedding-party-rsvp' ); ?>" />
+							<input type="text" name="wgrsvp_ai_model_preference" id="wgrsvp_ai_model_preference" value="<?php echo esc_attr( function_exists( 'wgrsvp_wp70_get_ai_model_preference' ) ? wgrsvp_wp70_get_ai_model_preference() : '' ); ?>" class="regular-text code" placeholder="<?php esc_attr_e( 'e.g. openai/gpt-6-luna', 'wedding-party-rsvp' ); ?>" />
 							<span class="description"><?php esc_html_e( 'Leave blank to use the WordPress default model. Saved when you click Save Settings.', 'wedding-party-rsvp' ); ?></span>
 						</p>
 						<p><label for="wgrsvp_ai_snippet_save_the_date"><strong><?php esc_html_e( 'Save the date (paragraph)', 'wedding-party-rsvp' ); ?></strong></label><br>

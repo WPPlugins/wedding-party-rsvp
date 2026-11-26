@@ -188,6 +188,12 @@ class WGRSVP_Docs_Hub {
 
 		echo '<div class="wgrsvp-docs-intro">';
 		echo '<p class="description">' . esc_html__( 'Click View Documentation on a card to open a full guide. Inside Gutenberg Blocks, follow the links for each block’s instructions.', 'wedding-party-rsvp' ) . '</p>';
+		echo '<p class="description">';
+		echo esc_html__( 'Prefer video?', 'wedding-party-rsvp' ) . ' ';
+		echo '<a href="' . esc_url( 'https://www.youtube.com/@Wedding-RSVP' ) . '" target="_blank" rel="noopener noreferrer">';
+		echo esc_html__( 'Wedding RSVP on YouTube', 'wedding-party-rsvp' );
+		echo '</a>';
+		echo '</p>';
 		if ( $ver ) {
 			echo '<p><strong>' . esc_html__( 'Version:', 'wedding-party-rsvp' ) . '</strong> ' . esc_html( $ver ) . '</p>';
 		}
