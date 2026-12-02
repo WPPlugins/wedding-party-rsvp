@@ -118,10 +118,8 @@ class WGRSVP_Docs_Hub {
 			}
 		}
 
-		$auto_doc = '';
-		if ( isset( $_GET['wgrsvp_doc'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin help deep-link; value is sanitized with sanitize_file_name() and never writes data.
-			$auto_doc = sanitize_file_name( wp_unslash( (string) $_GET['wgrsvp_doc'] ) );
-		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin help deep-link; sanitized with sanitize_file_name(); never writes.
+		$auto_doc = isset( $_GET['wgrsvp_doc'] ) ? sanitize_file_name( wp_unslash( (string) $_GET['wgrsvp_doc'] ) ) : '';
 
 		wp_localize_script(
 			self::SCRIPT_HANDLE,
